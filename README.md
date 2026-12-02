@@ -378,17 +378,17 @@ The `[layout]` section decides which tabs show and in what order, and where the 
 
 ```toml
 [layout]
-# Tabs to show, in order: the sidebar, the next_tab / prev_tab keys and the
-# sidebar clicks all follow it. A tab left out is hidden; unset or empty shows
+# Tabs to show, in order: the navigation (sidebar or top bar), the next_tab /
+# prev_tab keys and navigation clicks all follow it. A tab left out is hidden; unset or empty shows
 # every tab. A name that is no tab is skipped and reported in the Terminal tab,
 # and so is any [layout] value its key cannot hold, which keeps the default.
 tabs = ["mrs", "issues", "pipelines", "todos", "terminal"]
-nav_position = "left"        # left (default) | top (horizontal clickable bar across top)
-nav_visible = true           # navigation sidebar or top bar, toggled with Alt+n (toggle_nav)
-nav_width = 22               # left nav only
-nav_min_width = 80           # left nav sidebar hides on narrower terminals
-tab_switch_in_zoom = true    # false: ←/→ (and h/l) do nothing in a zoomed preview
-preview = "auto"             # auto (right, below the list when narrow) | right | bottom | off; with no place, the Pipelines inspector opens full screen
+nav_position = "left"          # left: sidebar (default) | top: one-row clickable tab bar
+nav_visible = true             # navigation sidebar or top bar, toggled with Alt+n (toggle_nav)
+nav_width = 22                 # sidebar only
+nav_min_width = 80             # the sidebar hides on narrower terminals (the top bar never does)
+tab_switch_in_zoom = true      # false: ←/→ (h/l) do nothing in a zoomed preview, and the top bar hides there
+preview = "auto"               # auto (right, below the list when narrow) | right | bottom | off; with no place, the Pipelines inspector opens full screen
 preview_width = "auto"         # "auto" (30, 45 or 35% by terminal width), cells (40) or "35%"
 preview_height = "auto"        # height of a bottom preview: "auto" (half), cells or a percentage
 preview_min_width = 68         # columns beside the sidebar; narrower: an auto preview moves below, a right preview hides
@@ -399,7 +399,7 @@ terminal_pane_min_height = 18  # the terminal pane hides on shorter terminals
 
 Each tab remembers whether its preview was open, so switching away and back restores it. Whatever the sizes, the list keeps at least 30 columns and 5 rows: the sidebar, preview and terminal pane shrink first. A `preview_width` set in cells or percent that does not fit beside the list shrinks to the widest that does.
 
-**Deprecated keys.** `disabled_tabs = [...]` and the `[ui]` keys `sidebar_visible`, `sidebar_width` and `terminal_pane_visible` are still read for this release and will be removed in the next minor release. They apply to the file they are written in, and only where that file's `[layout]` does not set the same thing: `disabled_tabs` becomes a `tabs` list of every other tab, and the `[ui]` keys map to `nav_visible`, `nav_width` and `terminal_pane_visible`. A repo-local `disabled_tabs` therefore still overrides a global `layout.tabs`. Saving from the Configure View writes `[layout]` and removes the deprecated keys from the file it saves to. Toggling the sidebar or terminal pane with their keys changes only the running session until you save.
+**Deprecated keys.** `disabled_tabs = [...]` and the `[ui]` keys `sidebar_visible`, `sidebar_width` and `terminal_pane_visible` are still read for this release and will be removed in the next minor release. They apply to the file they are written in, and only where that file's `[layout]` does not set the same thing: `disabled_tabs` becomes a `tabs` list of every other tab, and the `[ui]` keys map to `nav_visible`, `nav_width` and `terminal_pane_visible`. A repo-local `disabled_tabs` therefore still overrides a global `layout.tabs`. Saving from the Configure View writes `[layout]` and removes the deprecated keys from the file it saves to. Toggling the navigation or terminal pane with their keys changes only the running session until you save.
 
 ### Custom themes
 

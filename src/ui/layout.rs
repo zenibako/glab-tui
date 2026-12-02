@@ -73,7 +73,9 @@ pub struct LayoutInputs {
 pub struct LayoutState {
     pub active_tab: Tab,
     pub detail_visible: bool,
-    pub details_zoomed: bool,
+    /// The preview fills the workspace: [`crate::app::App::preview_zoomed`],
+    /// the same check the tab keys read, so the top bar and the keys agree.
+    pub preview_zoomed: bool,
     pub edit_zoomed: bool,
 }
 
@@ -134,7 +136,7 @@ impl LayoutPlan {
 
         let state = inputs.state;
         let panes = inputs.panes;
-        let preview_zoomed = state.details_zoomed && state.active_tab.can_zoom_preview();
+        let preview_zoomed = state.preview_zoomed;
         let is_top_nav = panes.nav_position == NavPosition::Top && panes.nav_visible;
 
         let show_top_nav =
@@ -363,7 +365,7 @@ mod tests {
             state: LayoutState {
                 active_tab: Tab::Issues,
                 detail_visible: true,
-                details_zoomed: false,
+                preview_zoomed: false,
                 edit_zoomed: false,
             },
         }
@@ -436,7 +438,7 @@ mod tests {
     fn top_nav_in_zoomed_preview() {
         let mut inputs = base_inputs(120, 30);
         inputs.panes.nav_position = NavPosition::Top;
-        inputs.state.details_zoomed = true;
+        inputs.state.preview_zoomed = true;
 
         let plan = LayoutPlan::compute(inputs);
         assert!(plan.has_top_nav());
@@ -584,7 +586,7 @@ mod tests {
         assert!(!plan.has_detail());
         assert_eq!(plan.content_area.width, 98);
 
-        inputs.state.details_zoomed = true;
+        inputs.state.preview_zoomed = true;
         assert_eq!(
             LayoutPlan::compute(inputs).detail_rect,
             Rect::new(0, 2, 120, 28)
@@ -604,17 +606,23 @@ mod tests {
     #[test]
     fn zoom_expands_detail_to_full_workspace() {
         let mut inputs = base_inputs(120, 30);
-        inputs.state.details_zoomed = true;
+        inputs.state.preview_zoomed = true;
         let plan = LayoutPlan::compute(inputs);
 
         assert!(!plan.has_sidebar());
         assert_eq!(plan.content_area.width, 0);
         assert_eq!(plan.detail_rect, Rect::new(0, 2, 120, 28));
+    }
 
-        inputs.state.active_tab = Tab::Pipelines;
-        let plan_no_zoom = LayoutPlan::compute(inputs);
-        assert!(plan_no_zoom.has_sidebar());
-        assert!(plan_no_zoom.content_area.width > 0);
+    #[test]
+    fn a_zoom_request_on_a_tab_that_cannot_zoom_leaves_the_layout_unzoomed() {
+        let mut app = crate::app::App::default();
+        app.active_tab = Tab::Pipelines;
+        app.details_zoomed = true;
+
+        let plan = app.compute_layout(Rect::new(0, 0, 120, 30));
+        assert!(plan.has_sidebar());
+        assert!(plan.content_area.width > 0);
     }
 
     #[test]
