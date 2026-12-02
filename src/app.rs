@@ -5121,7 +5121,7 @@ impl App {
         crate::ui::layout::LayoutState {
             active_tab: self.active_tab,
             detail_visible: self.detail_visible,
-            details_zoomed: self.preview_zoomed(),
+            preview_zoomed: self.preview_zoomed(),
             edit_zoomed: self.edit_menu().is_some(),
         }
     }
@@ -7763,7 +7763,9 @@ impl App {
         self.switch_to_tab(tabs[prev_index]);
     }
 
-    /// Whether the preview pane fills the workspace.
+    /// Whether the preview pane fills the workspace: a zoom request on a tab
+    /// that can zoom its preview. The layout (`LayoutState::preview_zoomed`),
+    /// the top tab bar and the tab keys (`tab_switch_enabled`) all read it.
     pub fn preview_zoomed(&self) -> bool {
         self.details_zoomed && self.active_tab.can_zoom_preview()
     }
